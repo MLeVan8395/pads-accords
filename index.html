@@ -20,6 +20,11 @@ header{max-width:1100px;margin:0 auto;padding:18px 16px 4px;display:flex;justify
 h1{font-size:clamp(22px,4vw,30px);margin:0}
 h1 span{color:var(--home)}
 .lead{color:var(--muted);margin:4px 0 0;font-size:14px;line-height:1.45;max-width:700px}
+.hbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#share{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+#share.ok{border-color:var(--ok);color:var(--ok)}
+footer a{color:var(--home)}
+@media (max-width:640px){header{flex-direction:column}.hbtns{flex-direction:row;align-items:flex-start}}
 #install{background:var(--home);color:#121419;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
 main{max-width:1100px;margin:0 auto;padding:8px 12px 40px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
@@ -144,7 +149,7 @@ body.dragcell .gtrash{border-color:#ff6b6b;color:#ff6b6b;background:color-mix(in
     <p class="lead">Choisis une tonalité et un son, puis joue les accords en touchant les pads. Sous les accords de la tonalité : les <b>dominantes secondaires</b> (V7, diminuée ou substitution tritonique), puis les accords empruntés à un autre mode sur la même tonique : c'est l'<b>échange intermodal</b>.</p>
     <p class="corresp" aria-label="Correspondance entre lettres et notes"><span class="lbl">Rappel</span><span><b>C</b> Do</span><span><b>D</b> Ré</span><span><b>E</b> Mi</span><span><b>F</b> Fa</span><span><b>G</b> Sol</span><span><b>A</b> La</span><span><b>B</b> Si</span><span class="cx">♯ dièse · ♭ bémol · m mineur</span></p>
   </div>
-  <button id="install" hidden>Installer l'appli</button>
+  <div class="hbtns"><button id="share" type="button" title="https://mlevan8395.github.io/pads-accords/">🔗 Partager l'appli</button><button id="install" hidden>Installer l'appli</button></div>
 </header>
 <div class="midibar"><button id="midiBtn" type="button">🎹 Clavier MIDI</button><button id="midiLearn" type="button" hidden>Apprendre un bouton</button><span id="midiStat"></span><span id="midiHint"></span><span id="midiMap"></span></div>
 
@@ -262,7 +267,7 @@ body.dragcell .gtrash{border-color:#ff6b6b;color:#ff6b6b;background:color-mix(in
     </details>
   </section>
 </main>
-<footer><p>Pads d'accords · © 2026 Mickael Le Van – tous droits réservés (reproduction et usage commercial interdits) · notes en Do, Ré, Mi… ; accords en lettres · aucune donnée collectée.</p></footer>
+<footer><p>Pads d'accords · © 2026 Mickael Le Van – tous droits réservés (reproduction et usage commercial interdits) · notes en Do, Ré, Mi… ; accords en lettres · aucune donnée collectée.</p><p>Lien à partager : <a href="https://mlevan8395.github.io/pads-accords/">https://mlevan8395.github.io/pads-accords/</a></p></footer>
 
 <script>
 /* ================= THÉORIE ================= */
@@ -824,6 +829,13 @@ $('gSave').onclick=()=>{ if(gEmpty()) return; const url=URL.createObjectURL(new 
 renderGrid();
 
 renderPads(); renderGrilles(); onChange('init');
+
+/* partager l'appli */
+const SHARE_URL='https://mlevan8395.github.io/pads-accords/';
+$('share').onclick=async()=>{ const b=$('share');
+  if(navigator.share){ try{ await navigator.share({title:"Pads d'accords",text:"Pads d'accords : jouer les accords d'une tonalité, les dominantes secondaires et l'échange intermodal",url:SHARE_URL}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(SHARE_URL); b.textContent='✓ Lien copié'; }catch(e){ prompt('Copie ce lien :',SHARE_URL); return; }
+  b.classList.add('ok'); setTimeout(()=>{ b.textContent="🔗 Partager l'appli"; b.classList.remove('ok'); },2000); };
 
 /* appli installable */
 try{ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
